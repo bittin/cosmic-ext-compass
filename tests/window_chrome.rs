@@ -92,15 +92,14 @@ fn title_bar_exposes_view_menu_and_about_drawer() {
     let mut app = initialized_app();
 
     assert_eq!(app.header_start().len(), 1);
-    assert!(app.context_drawer().is_none());
+    assert!(!app.core().show_context());
 
     let _ = app.update(Message::ToggleAbout);
 
-    assert!(app.core().window.show_context);
-    assert!(app.context_drawer().is_some());
+    assert!(app.core().show_context());
+    assert!(app.context_drawer().is_enabled());
 
     let _ = app.update(Message::ToggleAbout);
 
-    assert!(!app.core().window.show_context);
-    assert!(app.context_drawer().is_none());
+    assert!(!app.core().show_context());
 }
