@@ -9,13 +9,11 @@ use crate::{
     sensor::{self, SensorEvent, TiltEvent, TiltReading},
 };
 use cosmic::{
-    Application, Core, Element, Theme,
-    app::context_drawer,
-    executor,
+    Application, Core, Element, Theme, executor,
     iced::{Length, Subscription},
     surface, theme,
     widget::{
-        self,
+        self, ContextDrawer,
         about::About,
         icon,
         menu::{self, ItemHeight, ItemWidth, key_bind::KeyBind},
@@ -354,15 +352,15 @@ impl CompassApp {
     }
 
     fn toggle_context_page(&mut self, page: ContextPage) {
-        if self.core.window.show_context && self.context_page == page {
-            self.core.window.show_context = false;
+        if self.core.show_context() && self.context_page == page {
+            self.core.set_show_context(false);
         } else {
             self.context_page = page;
-            self.core.window.show_context = true;
+            self.core.set_show_context(true);
         }
     }
 
-    fn settings_drawer(&self) -> context_drawer::ContextDrawer<'_, Message> {
+    fn settings_drawer(&self) -> ContextDrawer<'_, Message> {
         let theme_options = vec![fl!("match-desktop"), fl!("dark"), fl!("light")];
         let appearance = widget::settings::section()
             .title(fl!("settings-appearance"))
@@ -378,8 +376,7 @@ impl CompassApp {
         let content: Element<'_, Message> =
             widget::settings::view_column(vec![appearance.into(), reset.into()]).into();
 
-        context_drawer::context_drawer(content, Message::ToggleSettings)
-            .title(fl!("settings-title"))
+        widget::context_drawer(content, Message::ToggleSettings).title(fl!("settings-title"))
     }
 }
 
@@ -604,17 +601,14 @@ impl Application for CompassApp {
         cosmic::app::Task::none()
     }
 
-    fn context_drawer(&self) -> Option<context_drawer::ContextDrawer<'_, Message>> {
-        if !self.core.window.show_context {
-            return None;
-        }
-
-        Some(match self.context_page {
-            ContextPage::About => {
-                context_drawer::about(&self.about, open_url_message, Message::ToggleAbout)
-            }
+    fn context_drawer(&self) -> ContextDrawer<'_, Message> {
+        match self.context_page {
+            ContextPage::About => widget::context_drawer(
+                widget::about(&self.about, open_url_message),
+                Message::ToggleAbout,
+            ),
             ContextPage::Settings => self.settings_drawer(),
-        })
+        }
     }
 
     fn header_start(&self) -> Vec<Element<'_, Message>> {

@@ -21,11 +21,11 @@ fn settings_drawer_changes_theme_and_reset_restores_system_default() {
     let mut app = initialized_app();
 
     assert_eq!(app.app_theme(), AppTheme::System);
-    assert!(app.context_drawer().is_none());
+    assert!(!app.core().show_context());
 
     let _ = app.update(Message::ToggleSettings);
-    assert!(app.core().window.show_context);
-    assert!(app.context_drawer().is_some());
+    assert!(app.core().show_context());
+    assert!(app.context_drawer().is_enabled());
 
     let _ = app.update(Message::SetAppTheme(1));
     assert_eq!(app.app_theme(), AppTheme::Dark);
